@@ -1,6 +1,6 @@
 // Real-browser check of the share link: open <origin>/#<code> in a clean
 // browser and confirm the level imports, passes the proof gate and plays to
-// a win (spec section 9).
+// a win (spec section 9), including when the tab already runs Sokode.
 //
 // Why a browser and not a widget test: Flutter web's hash URL strategy reads
 // the fragment as an initial route name and rewrites the address bar to "/"
@@ -155,6 +155,24 @@ const checks = [
       const recipient = await open(browser, link);
       await playImported(recipient.page, ['right']);
       await recipient.context.close();
+    },
+  ],
+  [
+    'a shared link opened in an already-open tab imports too',
+    async (browser, origin) => {
+      const { context, page } = await open(browser, `${origin}/`);
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => {
+        if (message.type() === 'error') errors.push(message.text());
+      });
+      await page.getByRole('tab', { name: /Samples/ }).waitFor({ timeout: 15000 });
+      // Same document, new fragment: no reload, so the app sees it only as
+      // a pushed route, never through Uri.base at startup.
+      await page.goto(`${origin}/#${VALID.code}`);
+      await playImported(page, VALID.moves, VALID.title);
+      if (errors.length) throw new Error(`console errors: ${errors.join(' | ')}`);
+      await context.close();
     },
   ],
   [

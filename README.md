@@ -58,8 +58,8 @@ node share_link_check.mjs
 
 It opens `<origin>/#<code>` in clean browser contexts and checks that the
 level imports, passes the proof gate and plays to a win, that a false proof
-is refused, and that the maker's "Copy link" produces a link that does the
-same.
+is refused, that the maker's "Copy link" produces a link that does the
+same, and that a link opened in a tab already running Sokode imports too.
 
 CI (`.github/workflows/ci.yml`) runs exactly those commands on every PR.
 

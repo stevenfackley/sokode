@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'import/share_link_inbox.dart';
 import 'screens/app_bootstrap.dart';
 import 'store/level_repository.dart';
 
@@ -16,15 +17,27 @@ void main() {
   final fragment = kIsWeb && Uri.base.fragment.isNotEmpty
       ? Uri.base.fragment
       : null;
-  runApp(SokodeApp(initialImportCode: fragment));
+
+  // A link opened in a tab that already runs Sokode changes only the
+  // fragment, which arrives later as a pushed route. The inbox must be
+  // registered before runApp so it sees that route before MaterialApp does.
+  ShareLinkInbox? inbox;
+  if (kIsWeb) {
+    inbox = ShareLinkInbox();
+    WidgetsFlutterBinding.ensureInitialized().addObserver(inbox);
+  }
+  runApp(SokodeApp(initialImportCode: fragment, shareLinks: inbox));
 }
 
 class SokodeApp extends StatelessWidget {
-  const SokodeApp({super.key, this.initialImportCode});
+  const SokodeApp({super.key, this.initialImportCode, this.shareLinks});
 
   /// A share code taken from the launch URL, imported once the library is
   /// on screen.
   final String? initialImportCode;
+
+  /// Share codes that arrive after launch (web only).
+  final ShareLinkInbox? shareLinks;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +47,7 @@ class SokodeApp extends StatelessWidget {
       home: AppBootstrap(
         repository: defaultRepository(),
         initialImportCode: initialImportCode,
+        shareLinks: shareLinks,
       ),
     );
   }

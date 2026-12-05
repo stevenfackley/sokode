@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../import/share_link_inbox.dart';
 import '../store/level_repository.dart';
 import 'level_list_screen.dart';
 import 'onboarding_screen.dart';
@@ -16,10 +17,15 @@ class AppBootstrap extends StatefulWidget {
     super.key,
     required this.repository,
     this.initialImportCode,
+    this.shareLinks,
   });
 
   final LevelRepository repository;
   final String? initialImportCode;
+
+  /// Codes from links opened after launch. Any that arrive during the
+  /// walkthrough stay queued until the library is on screen.
+  final ShareLinkInbox? shareLinks;
 
   @override
   State<AppBootstrap> createState() => _AppBootstrapState();
@@ -55,6 +61,7 @@ class _AppBootstrapState extends State<AppBootstrap> {
       false => LevelListScreen(
         repository: widget.repository,
         initialImportCode: widget.initialImportCode,
+        shareLinks: widget.shareLinks,
       ),
     };
   }
