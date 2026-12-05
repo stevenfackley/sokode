@@ -36,7 +36,7 @@ dart analyze --fatal-infos
 dart test
 ```
 
-App — requires Flutter stable:
+App — requires Flutter 3.44.8 (see below):
 
 ```sh
 cd app
@@ -65,6 +65,10 @@ CI (`.github/workflows/ci.yml`) runs exactly those commands on every PR.
 
 The web favicon and PWA icons are generated, not drawn:
 `dart run tool/generate_web_icons.dart` from `app/`.
+
+### Flutter toolchain
+
+Both workflows that install Flutter (`ci.yml`, `deploy-web.yml`) pin `flutter-version: 3.44.8` on the `stable` channel. Floating on `stable` broke CI on 2026-12-04: Flutter 3.50.2 deprecates `package:flutter/material.dart` in favour of `package:material_ui/material_ui.dart`, so `flutter analyze` reports `deprecated_member_use` on every file importing Material. Moving to 3.50+ is a deliberate migration (new package dependency, imports in `app/lib` and `app/test`); when doing it, bump the pin in both workflows and here together.
 
 ## Sample levels
 
