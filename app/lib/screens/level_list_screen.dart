@@ -3,6 +3,7 @@ import 'package:sokode_core/sokode_core.dart';
 
 import '../content/seed_library.dart';
 import '../import/import_strings.dart';
+import '../import/share_link_inbox.dart';
 import '../make/maker_screen.dart';
 import '../play/player_screen.dart';
 import '../store/level_repository.dart';
@@ -19,6 +20,7 @@ class LevelListScreen extends StatefulWidget {
     required this.repository,
     this.importer = const LevelImporter(SokobanPlus()),
     this.initialImportCode,
+    this.shareLinks,
     this.seeds,
   });
 
@@ -28,6 +30,10 @@ class LevelListScreen extends StatefulWidget {
   /// A code to import once on first build (e.g. a `sokode.com/#<code>`
   /// web fragment). Runs through the same gate as a manual paste.
   final String? initialImportCode;
+
+  /// Codes from share links opened while the app is running. Each goes
+  /// through the same gate as a manual paste.
+  final ShareLinkInbox? shareLinks;
 
   /// Shipped sample levels. Defaults to the generated catalog; injectable so
   /// tests can drive the tab without depending on shipped content.
@@ -51,6 +57,32 @@ class _LevelListScreenState extends State<LevelListScreen> {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _handleImport(initial),
       );
+    }
+    widget.shareLinks?.addListener(_drainShareLinks);
+    // Links that arrived before this screen existed (during the walkthrough).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _drainShareLinks());
+  }
+
+  @override
+  void didUpdateWidget(LevelListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shareLinks != widget.shareLinks) {
+      oldWidget.shareLinks?.removeListener(_drainShareLinks);
+      widget.shareLinks?.addListener(_drainShareLinks);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.shareLinks?.removeListener(_drainShareLinks);
+    super.dispose();
+  }
+
+  Future<void> _drainShareLinks() async {
+    final codes = widget.shareLinks?.takeAll() ?? const <String>[];
+    for (final code in codes) {
+      if (!mounted) return;
+      await _handleImport(code);
     }
   }
 

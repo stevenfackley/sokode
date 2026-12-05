@@ -47,7 +47,24 @@ flutter test
 flutter build web --release
 ```
 
+Share-link browser check — requires Node; runs against `app/build/web`:
+
+```sh
+cd e2e
+npm ci
+npx playwright install --only-shell chromium   # or BROWSER_CHANNEL=msedge|chrome
+node share_link_check.mjs
+```
+
+It opens `<origin>/#<code>` in clean browser contexts and checks that the
+level imports, passes the proof gate and plays to a win, that a false proof
+is refused, that the maker's "Copy link" produces a link that does the
+same, and that a link opened in a tab already running Sokode imports too.
+
 CI (`.github/workflows/ci.yml`) runs exactly those commands on every PR.
+
+The web favicon and PWA icons are generated, not drawn:
+`dart run tool/generate_web_icons.dart` from `app/`.
 
 ### Flutter toolchain
 

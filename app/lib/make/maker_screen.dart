@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sokode_core/sokode_core.dart';
@@ -7,6 +8,7 @@ import '../render/tile_palette_colors.dart';
 import '../store/level_repository.dart';
 import '../store/stored_level.dart';
 import 'editor_state.dart';
+import 'share_link.dart';
 
 /// Authoring surface: paint a board, test-solve it (through the SAME player
 /// screen used to play), and publish a proof-carrying share code.
@@ -19,10 +21,20 @@ import 'editor_state.dart';
 /// [editor] is injectable so tests can drive authoring directly; in the app
 /// it defaults to a fresh 8x8 board.
 class MakerScreen extends StatefulWidget {
-  const MakerScreen({super.key, required this.repository, this.editor});
+  const MakerScreen({
+    super.key,
+    required this.repository,
+    this.editor,
+    this.sharePage,
+  });
 
   final LevelRepository repository;
   final EditorState? editor;
+
+  /// The page a share link points at. Defaults to the page the web app was
+  /// served from; off the web there is no page to link to, so the publish
+  /// dialog offers the bare code only. Injectable for tests.
+  final Uri? sharePage;
 
   @override
   State<MakerScreen> createState() => _MakerScreenState();
@@ -86,6 +98,8 @@ class _MakerScreenState extends State<MakerScreen> {
       StoredCode(code: code, title: titleForLevel(level), kind: 'mine'),
     );
     if (!mounted) return;
+    final page = widget.sharePage ?? (kIsWeb ? Uri.base : null);
+    final link = page == null ? null : shareLinkFor(page, code).toString();
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -93,9 +107,16 @@ class _MakerScreenState extends State<MakerScreen> {
         title: const Text('Level published'),
         content: SelectableText(code),
         actions: [
+          if (link != null)
+            TextButton(
+              key: const ValueKey('copy-link'),
+              onPressed: () => Clipboard.setData(ClipboardData(text: link)),
+              child: const Text('Copy link'),
+            ),
           TextButton(
+            key: const ValueKey('copy-code'),
             onPressed: () => Clipboard.setData(ClipboardData(text: code)),
-            child: const Text('Copy'),
+            child: const Text('Copy code'),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

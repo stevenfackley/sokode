@@ -35,3 +35,16 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build web --release
+      # Real-browser check of the <origin>/#<code> share link against the
+      # build above. A widget test cannot catch this one: Flutter web's hash
+      # URL strategy rewrites the address bar, so only a browser shows
+      # whether the code still arrives.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Share-link browser check
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          node share_link_check.mjs
