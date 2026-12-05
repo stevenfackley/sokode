@@ -1,0 +1,12 @@
+{
+  "name": "sokode-e2e",
+  "private": true,
+  "description": "Real-browser checks against the built Flutter web app (app/build/web).",
+  "type": "module",
+  "scripts": {
+    "check": "node share_link_check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}
